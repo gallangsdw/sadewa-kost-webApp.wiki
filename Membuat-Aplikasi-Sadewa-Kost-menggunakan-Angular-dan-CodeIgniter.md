@@ -515,3 +515,316 @@ mari kita lihat kode diatas, disana kita tulis berbagai fungsi seperti `baca()`,
 
 ### Menampilkan Data dari Database ke Angular
 
+Langkah kali ini akan menampilkan data dari database ke angular. Silahkan buka `admin.component.ts`, disini kita akan membuat beberapa fungsi sekaligus biar lebih cepat, sesuaikan dengan kode dibawah
+```
+...
+import {ApiService} from '../api.service';
+
+@Component({
+  selector: 'app-admin',
+  templateUrl: './admin.component.html',  styleUrls: ['./admin.component.css']
+})
+export class AdminComponent implements OnInit {
+
+  constructor(
+    public dialog: MatDialog,
+    public api:ApiService
+  ) {
+    this.getData(); //kode tambahan
+  }
+   //mengambil data pada server (kode tambahan)
+   dataKwitansi:any=[];
+   getData()
+   {
+     this.api.baca().subscribe(res=>{
+       this.dataKwitansi=res;
+     })
+   }
+
+  ngOnInit(): void {
+  }
+
+buatKwitansi() {
+  const dialogRef = this.dialog.open(TambahDataComponent, {
+    width: '450px',
+  });
+  dialogRef.afterClosed().subscribe(result => {
+    this.getData();
+  });
+}
+
+
+detailKwitansi(item)
+{
+  const dialogRef = this.dialog.open(DetailDataComponent, {
+    width: '450px',
+    data:item // tambahan kode
+  });
+  dialogRef.afterClosed().subscribe(result => {
+    console.log('The dialog was closed');     
+  });
+}
+
+konfirmasiHapus(id)
+ {
+		const dialogRef = this.dialog.open(DialogKonfirmasiComponent, {
+			width: '450px',      
+		});
+		dialogRef.afterClosed().subscribe(result => {
+			if(result == true)
+			{
+				console.log('Menghapus data');
+        this.api.hapus(id).subscribe(res=>{
+          this.getData();
+        })
+      }   
+    });
+  }
+
+ editKwitansi(data)
+ {
+   const dialogRef = this.dialog.open(TambahDataComponent, {
+     width: '450px',
+     data:data
+   });
+   dialogRef.afterClosed().subscribe(result => {
+     this.getData();    
+   });
+ }
+}
+```
+<img width="582" alt="admin ts" src="https://user-images.githubusercontent.com/62320260/88666954-f47e0880-d10a-11ea-8550-3b9c820e9e19.PNG">
+
+pada kode diatas kita langsung menambahkan beberapa fungsi seperti `public api:ApiService` untuk memanggil REST-API, `getData()` untuk menampilkan data dari database, `buatKwitansi()` yang nanti akan digunakan untuk menambahkan (Create) data, `detailKwitansi(item)` untuk menampilkan data secara lengkap, `konfirmasiHapus(id)` berguna untuk menghapus (delete) data sesuai dengan id nya, `editKwitansi(data)` sebagai fungsi Update data.
+
+Apakah hanya itu saja? hohoho tentu saja tidak, langkah selanjutnya adalah melakukan perubahan kode pada `admin.component.html` seperti berikut
+```
+<div class="container">
+    <button class="btn-tambah" mat-flat-button color="accent" (click)="buatKwitansi()">Buat Kwitansi</button>
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>Kwitansi Pembayaran</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <mat-list>
+          <mat-list-item *ngFor="let item of dataKwitansi">
+            <img matListAvatar src="assets/fotoku kotak.jpg" alt="...">
+            <h3 matLine> {{item.nama}}</h3>
+            <p matLine>
+              <span> {{item.terbilang}} </span>
+            </p>
+            <p matLine>
+              <span>{{item.tanggal}}</span>
+            </p>
+            <button mat-icon-button [matMenuTriggerFor]="menu">
+                <mat-icon>menu</mat-icon>
+              </button>
+            <mat-menu #menu="matMenu">
+                <button mat-menu-item (click)="detailKwitansi(item)">Detail</button>
+                <button mat-menu-item (click)="editKwitansi(item)">ubah</button>
+                <button mat-menu-item (click)="konfirmasiHapus(item.id)">hapus</button>
+              </mat-menu>
+          </mat-list-item>
+        </mat-list>
+      </mat-card-content>
+    </mat-card>
+  </div>
+```
+
+<img width="649" alt="admin html 2" src="https://user-images.githubusercontent.com/62320260/88670657-86881000-d10f-11ea-88bf-bd41ee0838f9.PNG">
+
+Ada beberapa penambahan kode yang dilakukan, yang pertama adalah `*ngFor="let item of dataKwitansi"` untuk memanggil data item pada dataKwitansi, lalu `{{item.nama}}` untuk menampilkan nama yang ada pada tabel database. Pada `button mat-menu-item`, kita sekaligus menuliskan (click) namun hal itu belum dapat dijalankan karena kita belum membuat componentnya. kalau kita lihat maka hasilnya akan seperti berikut
+
+<img width="959" alt="hasil awal" src="https://user-images.githubusercontent.com/62320260/88667414-8b4ac500-d10b-11ea-9bc6-2a48fb87d5e9.PNG">
+
+### Membuat Penambahan Data (Create)
+
+Kali ini kita akan membuat dialog penambahan data, buka `cmd` atau `terminal` lalu ketikkan perintah berikut
+```
+ng g c tambah-data
+```
+setelah folder `tambah-data` sudah terbuat, lalu buka file `tambah-data.component.ts` disini kita akan menambahkan `ApiService`, dan fungsi `simpan(data)`. Kode sebagai berikut
+```
+import { MatDialogRef, MAT_DIALOG_DATA} from '@angular/material/dialog';
+import {ApiService} from '../api.service';
+
+@Component({
+  selector: 'app-tambah-data',
+  templateUrl: './tambah-data.component.html',
+  styleUrls: ['./tambah-data.component.css']
+})
+export class TambahDataComponent implements OnInit {
+  data:any={};
+  constructor(
+    public api:ApiService, 
+    public dialogRef:MatDialogRef<TambahDataComponent>,
+    @Inject(MAT_DIALOG_DATA) public itemData:any
+    ) { 
+      if(itemData != null){
+        this.data=itemData;
+      }
+    }
+  ngOnInit() {
+  }
+  simpan(data){
+    if(data.id == undefined){
+      this.api.simpan(data).subscribe(res=>{
+        this.dialogRef.close(true);
+      })
+    }
+  }
+}
+```
+
+Lalu kita akan membuat desain UI dari dialog penambahan data pada file `tambah-data.component.html`. kodenya seperti berikut
+```
+<h3 mat-dialog-title>Kwitansi Kost Sadewa</h3>
+<div mat-dialog-content>
+  <mat-form-field style="width: 100%;">
+    <mat-label>Nama</mat-label>
+    <input matInput [(ngModel)]="data.nama">
+  </mat-form-field>
+
+  <mat-form-field style="width: 100%;">
+    <mat-label>terbilang (Rp)</mat-label>
+    <input matInput [(ngModel)]="data.terbilang">
+  </mat-form-field>
+
+  <mat-form-field style="width: 100%;">
+    <mat-label>Perihal</mat-label>
+    <input matInput [(ngModel)]="data.perihal">
+  </mat-form-field>
+
+  <mat-form-field style="width: 100%;">
+    <mat-label>Tanggal</mat-label>
+    <input matInput [(ngModel)]="data.tanggal">
+  </mat-form-field>
+</div>
+<mat-dialog-actions>
+  <span class="spacer"></span>
+  <button mat-button mat-dialog-close>Cancel</button>
+  <button mat-raised-button color="primary" [mat-dialog-close]="true" (click)="simpan(data)">Save</button>
+</mat-dialog-actions>
+```
+<img width="650" alt="tambah html" src="https://user-images.githubusercontent.com/62320260/88670052-cf8b9480-d10e-11ea-9432-d357feb81ae1.PNG">
+
+### Memperbarui Data (Update)
+
+pada dasarnya, cara kerja dari Update data hampir sama dengan penambahan data, kita menggunakan form yang sama dengan yaitu `tambah-data` sehingga kita hanya perlu menambahkan data pada `tambah-data.component.ts` seperti berikut
+```
+...
+...
+ simpan(data){
+    if(data.id == undefined){
+      this.api.simpan(data).subscribe(res=>{
+        this.dialogRef.close(true);
+      })
+    } else {
+      this.api.ubah(data).subscribe(res=>{
+        this.dialogRef.close(true);
+      })
+    }
+  }
+}
+```
+<img width="616" alt="tambah ts" src="https://user-images.githubusercontent.com/62320260/88671704-d1eeee00-d110-11ea-9214-c82627f0680f.PNG">
+
+### Menghapus data (Delete)
+
+Untuk menghapus data, yang pertama kita buat adalah dialog konfirmasi hapus data dengan perintah seperti berikut
+```
+ng g c dialog-konfirmasi
+```
+
+jika sudah, langsung saja meluncur ke `dialog-konfirmasi.component.html` dengan kode seperti berikut
+```
+<div mat-dialog-content>   
+    <p>Apakah Anda yakin akan menghapus data?</p>
+    </div>
+    <mat-dialog-actions>
+        <span class="spacer"></span>
+        <button mat-button mat-dialog-close>Batal</button>    
+        <button mat-raised-button color="warn" (click)="konfirmasi()">Ya, hapus!</button>
+    </mat-dialog-actions>
+```
+<img width="618" alt="hapus html" src="https://user-images.githubusercontent.com/62320260/88674604-3495b900-d114-11ea-8348-a0e6921ce9af.PNG">
+
+Kemudian buka file `dialog-konfirmasi.component.ts` dan sesuaikan kode berikut
+```
+import { Component, OnInit } from '@angular/core';
+import { MatDialogRef} from '@angular/material/dialog';
+
+@Component({
+  selector: 'app-dialog-konfirmasi',
+  templateUrl: './dialog-konfirmasi.component.html',
+  styleUrls: ['./dialog-konfirmasi.component.css']
+})
+export class DialogKonfirmasiComponent implements OnInit {
+
+  constructor(
+    public dialogRef:MatDialogRef<DialogKonfirmasiComponent>
+  ) { }
+
+  ngOnInit(): void {
+  }
+  konfirmasi()
+  {
+    	this.dialogRef.close(true);
+  }
+}
+```
+
+<img width="562" alt="hapus ts" src="https://user-images.githubusercontent.com/62320260/88674607-35c6e600-d114-11ea-9e5a-b1730400d4da.PNG">
+
+Selesai! Mari kita lakukan testing terhadap webapp yang telah kita buat
+
+### Hasil
+
+Login dengan Username: ibu kost dan password: 123
+
+<img width="960" alt="hasil login" src="https://user-images.githubusercontent.com/62320260/88674892-8dfde800-d114-11ea-956a-0a7837a9c7ff.PNG">
+
+Hasil halaman admin
+
+<img width="959" alt="hasil awal" src="https://user-images.githubusercontent.com/62320260/88675079-c1d90d80-d114-11ea-9b01-a61189b3bc31.PNG">
+
+Hasil dialog Penambahan data
+
+<img width="959" alt="hasil buat kwitansi" src="https://user-images.githubusercontent.com/62320260/88675171-dae1be80-d114-11ea-977a-1644867649d3.PNG">
+
+Hasil simpan penambahan data
+
+<img width="956" alt="hasil save buat" src="https://user-images.githubusercontent.com/62320260/88675877-a02c5600-d115-11ea-8abb-732a9385583d.PNG">
+
+Hasil dari testing network saat post data
+
+<img width="950" alt="testing network" src="https://user-images.githubusercontent.com/62320260/88677495-8db31c00-d117-11ea-9358-5d2262bab8ff.PNG">
+
+Hasil Detail data
+
+<img width="950" alt="hasil detail" src="https://user-images.githubusercontent.com/62320260/88676187-f8fbee80-d115-11ea-8497-2dc9825e8c53.PNG">
+
+hasil dialog edit/update data
+
+<img width="957" alt="hasil edit" src="https://user-images.githubusercontent.com/62320260/88676017-c94ce680-d115-11ea-89c7-67374853c8cb.PNG">
+
+hasil simpan edit/update data
+
+<img width="956" alt="hasil save edit" src="https://user-images.githubusercontent.com/62320260/88676080-dbc72000-d115-11ea-9743-a271d087cd54.PNG">
+
+Kita coba menambah data baru lagi atas nama narenda wicaksono
+
+<img width="957" alt="tambah narenda" src="https://user-images.githubusercontent.com/62320260/88676331-234dac00-d116-11ea-953f-d559a0b4c7df.PNG">
+
+hasil dialog hapus data
+
+<img width="959" alt="hapus narenda" src="https://user-images.githubusercontent.com/62320260/88676415-39f40300-d116-11ea-8a59-0256d9af593b.PNG">
+
+hasil setelah menghapus data
+
+<img width="956" alt="hasil save edit" src="https://user-images.githubusercontent.com/62320260/88676425-3e202080-d116-11ea-8410-4a4f9419d202.PNG">
+
+### Tentang Penulis
+> Wiki ini ditulis oleh Gallang Sadewa, beberapa langkah yang disertai dengan screenshot ada yang sedikit berbeda dari modul karena ada penyesuaian agar tidak terjadi error
+
+> Made with love by [@gallangsdw](https://www.instagram.com/gallangsdw/)
