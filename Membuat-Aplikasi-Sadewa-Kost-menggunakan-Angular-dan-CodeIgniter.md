@@ -1,8 +1,5 @@
 Hallo Gallang disini, dan ini adalah langkah-langkah Membuat Aplikasi Sadewa Kost menggunakan Angular dan CodeIgniter. Aplikasi yang kita buat kali ini memiliki fitur login dan beberapa fungsi dasar yang biasa dikenal dengan istilah CRUD (create, read, update, delete). Aplikasi ini akan membantu pemilik/pengelola kost dalam mencatat kwitansi pembayaran, pasti ibu saya akan sangat senang dengan adanya aplikasi ini.
 
-### Daftar Isi
-
-
 ### Apa yang dibutuhkan?
 
 1. Node Js
@@ -710,7 +707,7 @@ Lalu kita akan membuat desain UI dari dialog penambahan data pada file `tambah-d
 
 ### Memperbarui Data (Update)
 
-pada dasarnya, cara kerja dari Update data hampir sama dengan penambahan data, kita menggunakan form yang sama dengan yaitu `tambah-data` sehingga kita hanya perlu menambahkan data pada `tambah-data.component.ts` seperti berikut
+pada dasarnya, cara kerja dari Update data hampir sama dengan penambahan data, kita menggunakan form yang sama yaitu `tambah-data` sehingga kita hanya perlu menambahkan script pada `tambah-data.component.ts` seperti berikut
 ```
 ...
 ...
