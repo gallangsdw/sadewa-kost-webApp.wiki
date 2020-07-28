@@ -1,3 +1,7 @@
+Nama: Gallang Sadewa
+
+NIM: 1800016063
+
 Hallo Gallang disini, dan ini adalah langkah-langkah Membuat Aplikasi Sadewa Kost menggunakan Angular dan CodeIgniter. Aplikasi yang kita buat kali ini memiliki fitur login dan beberapa fungsi dasar yang biasa dikenal dengan istilah CRUD (create, read, update, delete). Aplikasi ini akan membantu pemilik/pengelola kost dalam mencatat kwitansi pembayaran, pasti ibu saya akan sangat senang dengan adanya aplikasi ini.
 
 ### Apa yang dibutuhkan?
