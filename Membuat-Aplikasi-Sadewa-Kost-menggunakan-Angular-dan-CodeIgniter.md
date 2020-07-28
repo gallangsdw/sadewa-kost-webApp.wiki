@@ -511,7 +511,7 @@ export class ApiService {
 }
 ```
 
-mari kita kode diatas, disana kita tulis berbagai fungsi untuk menjalankan CRUD (Create, Read, Update, Delete) dan menghubungkannya dengan REST-API ke database. 
+mari kita lihat kode diatas, disana kita tulis berbagai fungsi seperti `baca()`,`simpan()`,`ubah()`,`hapus()`,`status()` yang berguna untuk menjalankan CRUD (Create, Read, Update, Delete) dan menghubungkannya dengan REST-API ke database. 
 
 ### Menampilkan Data dari Database ke Angular
 
